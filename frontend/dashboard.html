@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Digital Library</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="navbar" id="navbar"></div>
+
+  <div class="container">
+    <div class="dashboard-header">
+      <h2 id="welcomeMsg">Dashboard</h2>
+      <p>Your borrowed books and history</p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Borrowed On</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody">
+        <tr><td colspan="7">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('navbar');
+
+    const user = getUser();
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${user.name}`;
+
+    async function loadHistory() {
+      try {
+        const records = await apiRequest('/my-history');
+        const tbody = document.getElementById('historyBody');
+
+        if (records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7">No borrowing history yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = records.map(r => `
+          <tr>
+            <td><img src="${r.cover_image ? '/uploads/' + r.cover_image : 'https://via.placeholder.com/50x70?text=No+Cover'}" width="50"></td>
+            <td>${r.title}</td>
+            <td>${r.author}</td>
+            <td>${new Date(r.borrow_date).toLocaleDateString()}</td>
+            <td>${r.due_date ? new Date(r.due_date).toLocaleDateString() : '-'}</td>
+            <td><span class="status-badge status-${r.status}">${r.status}</span></td>
+            <td>${r.status === 'borrowed' ? `<button class="btn" onclick="returnBook(${r.id})">Return</button>` : '-'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        document.getElementById('historyBody').innerHTML = `<tr><td colspan="7" class="error-msg">${err.message}</td></tr>`;
+      }
+    }
+
+    async function returnBook(recordId) {
+      try {
+        const data = await apiRequest(`/return/${recordId}`, 'POST');
+        alert(data.message);
+        loadHistory();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>

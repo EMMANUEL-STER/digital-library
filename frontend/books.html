@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books - Digital Library</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="navbar" id="navbar"></div>
+
+  <div class="container">
+    <h2 style="margin-bottom:15px;">Browse Books</h2>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by title or author...">
+      <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="Fiction">Fiction</option>
+        <option value="Non-Fiction">Non-Fiction</option>
+        <option value="Science">Science</option>
+        <option value="Technology">Technology</option>
+        <option value="History">History</option>
+        <option value="Biography">Biography</option>
+      </select>
+    </div>
+    <div class="books-grid" id="booksGrid"></div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/books.js"></script>
+  <script>renderNavbar('navbar');</script>
+</body>
+</html>
